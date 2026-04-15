@@ -30,16 +30,53 @@ public class UserController : Controller
     {
         return View();
     }
-    
-    public IActionResult Edit(int id, User user)
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Create(User user)
     {
-        
-        return View();
+        if (ModelState.IsValid)
+        {
+            _context.users.Add(user);
+            _context.SaveChanges();
+            return RedirectToAction("Index");
+        }
+
+        return View(user);
     }
     
-    public IActionResult Destroy()
+    // GET
+    public IActionResult Edit(int id)
     {
-        return View();
+        var user = _context.users.Find(id);
+        return View(user);
+    }
+
+    // POST
+    [HttpPost]
+    public IActionResult Edit(User user)
+    {
+        _context.users.Update(user);
+        _context.SaveChanges();
+        return RedirectToAction("Index");
+    }
+    
+    
+    // GET
+    public IActionResult Destroy(int id)
+    {
+        var user = _context.users.Find(id);
+        return View(user);
+    }
+
+    // POST
+    [HttpPost, ActionName("DeleteConfirmed")]
+    public IActionResult DestroyConfirmed(int id)
+    {
+        var user = _context.users.Find(id);
+        _context.users.Remove(user);
+        _context.SaveChanges();
+        return RedirectToAction("Index");
     }
     
 }
