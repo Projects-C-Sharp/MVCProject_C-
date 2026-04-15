@@ -1,0 +1,39 @@
+@model IEnumerable<MVCProject.Models.User>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <table class="table text-center align-middle">
+                <thead class="">
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Lastname</th>
+                    <th scope="col">Age</th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <th scope="row">@user.Id</th>
+                        <td>@user.Name</td>
+                        <td>@user.Lastname</td>
+                        <td>@user.Age</td>
+                        <td>
+                            <button class="btn btn-primary btn-sm ">
+                                <a class="text-white text-decoration-none" asp-action="Details" asp-route-id="@user.Id">
+                                View
+                                </a>
+                            </button>
+                            <button class="btn btn-warning btn-sm">Edit</button>
+                            <button class="btn btn-danger btn-sm">Delete</button>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
