@@ -3,6 +3,12 @@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-10">
+            @if (TempData["Message"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Message"]
+                </div>
+            }
 
             <table class="table text-center align-middle">
                 <thead>
@@ -33,7 +39,7 @@
                                asp-route-id="@user.Id">Edit</a>
 
                             <a class="btn btn-danger btn-sm"
-                               asp-action="Delete"
+                               asp-action="Destroy"
                                asp-route-id="@user.Id">Delete</a>
                         </td>
                     </tr>

@@ -1,81 +1,91 @@
 using Microsoft.AspNetCore.Mvc;
 using MVCProject.Data;
 using MVCProject.Models;
+using MVCProject.Services;
 
 namespace MVCProject.Controllers;
 
 public class UserController : Controller
 {
-    private readonly MysqlDbContext _context;
-
-    public UserController(MysqlDbContext context)
+    private readonly UserService _userService;
+    public UserController(UserService userService)
     {
-        _context = context;
+        _userService = userService;
     }
     
     // views, json, xml SOAP
     public IActionResult Index()
     {
-        var users = _context.users.ToList();
-        return View(users);
+        var response = _userService.GetAllUsers();
+        return View(response.Data);
     }
     
     public IActionResult Details(int id)
     {
-        var user = _context.users.Find(id);
-        return View(user);
+        var response = _userService.GetUserById(id);
+        return View(response.Data);
     }
     
     public IActionResult Create()
     {
         return View();
     }
-
+    
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Create(User user)
     {
-        if (ModelState.IsValid)
+        var newUser = _userService.CreateUser(user);
+        if (newUser.Success.HasValue && newUser.Success.Value)
         {
-            _context.users.Add(user);
-            _context.SaveChanges();
+            TempData["Message"] = newUser.Message;
             return RedirectToAction("Index");
         }
-
-        return View(user);
+        TempData["Message"] = newUser.Message;
+        return RedirectToAction("Create");
     }
-    
-    // GET
     public IActionResult Edit(int id)
     {
-        var user = _context.users.Find(id);
-        return View(user);
+        var response = _userService.GetUserById(id);
+        if (response.Success != true)
+        {
+            TempData["Message"] = response.Message;
+            return RedirectToAction("Index");
+        }
+        return View(response.Data);
     }
 
-    // POST
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Edit(User user)
     {
-        _context.users.Update(user);
-        _context.SaveChanges();
-        return RedirectToAction("Index");
-    }
-    
-    
-    // GET
-    public IActionResult Destroy(int id)
-    {
-        var user = _context.users.Find(id);
+        var updatedUser = _userService.UpdateUser(user);
+        if (updatedUser.Success ?? false)
+        {
+            TempData["Message"] = updatedUser.Message;
+            return RedirectToAction("Index");
+        }
+        TempData["Message"] = updatedUser.Message;
         return View(user);
     }
 
-    // POST
-    [HttpPost, ActionName("DeleteConfirmed")]
+    public IActionResult Destroy(int id)
+    {
+        var response = _userService.GetUserById(id);
+        if (!(response.Success ?? false))
+        {
+            TempData["Message"] = response.Message;
+            return RedirectToAction("Index");
+        }
+        return View(response.Data);
+    }
+
+    [HttpPost, ActionName("Destroy")]
+    [ValidateAntiForgeryToken]
     public IActionResult DestroyConfirmed(int id)
     {
-        var user = _context.users.Find(id);
-        _context.users.Remove(user);
-        _context.SaveChanges();
+        var deletedUser = _userService.DeleteUser(id);
+        TempData["Message"] = deletedUser.Message;
         return RedirectToAction("Index");
     }
     

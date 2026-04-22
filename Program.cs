@@ -1,10 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using MVCProject.Data;
+using MVCProject.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// añadir service
+builder.Services.AddScoped<UserService>();
 
 // BD context
 builder.Services.AddDbContext<MysqlDbContext>(options => 
